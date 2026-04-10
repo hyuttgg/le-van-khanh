@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="images.jpg" type="image/x-icon">
     <style>
         /* ── Reset ── */
         *, *::before, *::after {
@@ -1515,13 +1516,27 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             background: rgba(6, 4, 14, 0.92);
             backdrop-filter: blur(30px);
             -webkit-backdrop-filter: blur(30px);
             transition: opacity 0.6s ease, visibility 0.6s ease;
             overflow-y: auto;
-            padding: 40px 20px;
+            padding: 60px 20px 60px;
+            /* center vertically when content fits, scroll when it doesn't */
+            min-height: 100%;
+        }
+
+        /* Centering trick: push children to center when there's room */
+        #login-gate::before {
+            content: '';
+            flex: 1;
+            max-height: 60px;
+        }
+        #login-gate::after {
+            content: '';
+            flex: 1;
+            max-height: 60px;
         }
 
         #login-gate.hidden {
@@ -1569,16 +1584,18 @@
         /* ── Gate Card ── */
         .gate-card {
             width: 100%;
-            max-width: 440px;
-            background: linear-gradient(145deg, rgba(20, 14, 40, 0.95) 0%, rgba(12, 8, 28, 0.97) 100%);
+            max-width: 480px;
+            background: linear-gradient(145deg, rgba(20, 14, 40, 0.96) 0%, rgba(12, 8, 28, 0.98) 100%);
             border: 1px solid rgba(124, 58, 237, 0.35);
             border-radius: 24px;
-            padding: 32px 32px 28px;
+            padding: 32px 32px 32px;
             box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7),
                         0 0 0 1px rgba(124, 58, 237, 0.15),
                         0 0 60px rgba(124, 58, 237, 0.08);
             position: relative;
-            overflow: hidden;
+            overflow: visible;
+            /* ensure the card's top gradient line still shows */
+            isolation: isolate;
         }
 
         .gate-card::before {
@@ -1586,9 +1603,11 @@
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 2px;
+            border-radius: 24px 24px 0 0;
             background: linear-gradient(90deg, #7c3aed, #3b82f6, #ec4899, #7c3aed);
             background-size: 200% 100%;
             animation: gradientShift 3s linear infinite;
+            z-index: 2;
         }
 
         .gate-card::after {
@@ -1599,46 +1618,58 @@
             width: 300px; height: 300px;
             background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 65%);
             pointer-events: none;
+            z-index: -1;
         }
 
         /* ── Gate Tabs ── */
         .gate-tabs {
             display: flex;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.35);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 4px;
-            margin-bottom: 24px;
+            border-radius: 14px;
+            padding: 5px;
+            margin-bottom: 28px;
             position: relative;
             z-index: 1;
+            gap: 4px;
         }
 
         .gate-tab {
             flex: 1;
-            padding: 10px;
+            padding: 11px 10px;
             text-align: center;
-            font-size: 0.88rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: inherit;
             background: none;
             border: none;
             color: var(--text-muted);
-            border-radius: 9px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: color 0.2s, background 0.2s;
+            transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            letter-spacing: 0.01em;
         }
 
         .gate-tab.active {
             background: linear-gradient(135deg, #7c3aed, #4f46e5);
             color: white;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+            box-shadow: 0 4px 18px rgba(124, 58, 237, 0.5);
+        }
+
+        .gate-tab:not(.active):hover {
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.05);
         }
 
         /* ── Gate Forms ── */
         .gate-form {
             display: none;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             position: relative;
             z-index: 1;
             animation: fadeSlideIn 0.3s ease both;
@@ -1646,14 +1677,52 @@
 
         .gate-form.active { display: flex; }
 
-        .gate-form .form-group { display: flex; flex-direction: column; gap: 6px; }
+        /* ── Register perks banner ── */
+        .reg-perks {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 12px 14px;
+            background: rgba(124,58,237,0.07);
+            border: 1px solid rgba(124,58,237,0.18);
+            border-radius: 12px;
+            margin-bottom: 4px;
+        }
+
+        .reg-perk {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            color: #c4b5fd;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .reg-perk-dot {
+            width: 5px; height: 5px;
+            background: #10b981;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── Field group improvements ── */
+        .gate-form .form-group { display: flex; flex-direction: column; gap: 5px; }
 
         .gate-form .form-label {
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.76rem;
+            font-weight: 700;
             color: var(--text-secondary);
-            letter-spacing: 0.03em;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gate-form .form-label-required {
+            color: #f472b6;
+            font-size: 0.7rem;
         }
 
         .gate-form .form-input-wrap {
@@ -1673,8 +1742,8 @@
         .gate-form .form-input {
             width: 100%;
             padding: 12px 14px 12px 42px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.28);
+            border: 1.5px solid rgba(255,255,255,0.07);
             border-radius: 12px;
             font-family: inherit;
             font-size: 0.9rem;
@@ -1726,6 +1795,50 @@
         }
 
         .gate-form .toggle-pw:hover { color: #c4b5fd; }
+
+        /* ── Two-column layout for register fields ── */
+        .gate-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .gate-form-row { grid-template-columns: 1fr; }
+        }
+
+        /* ── Terms checkbox row ── */
+        .reg-terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            margin-top: 2px;
+        }
+
+        .reg-terms input[type="checkbox"] {
+            width: 16px; height: 16px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        .reg-terms span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .reg-terms a {
+            color: #a78bfa;
+            text-decoration: none;
+        }
+
+        .reg-terms a:hover { text-decoration: underline; }
 
         /* ── Gate Submit Button ── */
         .btn-gate-submit {
@@ -1803,8 +1916,17 @@
         }
 
         @media (max-width: 500px) {
-            .gate-card { padding: 24px 18px 22px; border-radius: 20px; }
+            .gate-card { padding: 24px 18px 24px; border-radius: 20px; }
             .gate-title { font-size: 1.5rem; }
+            .gate-form-row { grid-template-columns: 1fr; }
+        }
+
+        /* Ensure the gate form rows are always stacked on very small heights too */
+        @media (max-height: 700px) {
+            #login-gate { padding: 20px 16px; }
+            .gate-logo { width: 64px; height: 64px; font-size: 1.8rem; margin-bottom: 10px; }
+            .gate-title { font-size: 1.4rem; margin-bottom: 4px; }
+            .gate-subtitle { font-size: 0.82rem; margin-bottom: 18px; }
         }
     </style>
 </head>
@@ -1822,13 +1944,19 @@
     <div id="login-gate">
         <div class="gate-logo">📚</div>
         <h1 class="gate-title">ASCII Library</h1>
-        <p class="gate-subtitle">Sign in or create an account to access the Download Center</p>
+        <p class="gate-subtitle">Sign in or create a free account to access the Download Center</p>
 
         <div class="gate-card">
             <!-- Tabs -->
             <div class="gate-tabs">
-                <button class="gate-tab active" id="gate-tab-login" onclick="switchGateTab('login')">Sign In</button>
-                <button class="gate-tab" id="gate-tab-register" onclick="switchGateTab('register')">Create Account</button>
+                <button class="gate-tab active" id="gate-tab-login" onclick="switchGateTab('login')">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    Sign In
+                </button>
+                <button class="gate-tab" id="gate-tab-register" onclick="switchGateTab('register')">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    Create Account
+                </button>
             </div>
 
             <!-- Login Form -->
@@ -1855,26 +1983,45 @@
 
             <!-- Register Form -->
             <form class="gate-form" id="gate-form-register" onsubmit="handleGateRegister(event)">
-                <div class="form-group">
-                    <label class="form-label" for="gate-reg-username">Username</label>
-                    <div class="form-input-wrap">
-                        <input class="form-input" type="text" id="gate-reg-username" placeholder="Your username" autocomplete="username">
-                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    </div>
-                    <div class="form-error" id="gate-reg-username-err">⚠ At least 3 characters</div>
+
+                <!-- Perks banner -->
+                <div class="reg-perks">
+                    <div class="reg-perk"><div class="reg-perk-dot"></div> Free forever</div>
+                    <div class="reg-perk"><div class="reg-perk-dot"></div> All downloads unlocked</div>
+                    <div class="reg-perk"><div class="reg-perk-dot"></div> No spam, ever</div>
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="gate-reg-email">Email</label>
-                    <div class="form-input-wrap">
-                        <input class="form-input" type="email" id="gate-reg-email" placeholder="you@example.com" autocomplete="email">
-                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+
+                <!-- Username + Email side by side -->
+                <div class="gate-form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="gate-reg-username">
+                            Username <span class="form-label-required">*</span>
+                        </label>
+                        <div class="form-input-wrap">
+                            <input class="form-input" type="text" id="gate-reg-username" placeholder="coolreader" autocomplete="username">
+                            <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <div class="form-error" id="gate-reg-username-err">⚠ At least 3 characters</div>
                     </div>
-                    <div class="form-error" id="gate-reg-email-err">⚠ Please enter a valid email</div>
+                    <div class="form-group">
+                        <label class="form-label" for="gate-reg-email">
+                            Email <span class="form-label-required">*</span>
+                        </label>
+                        <div class="form-input-wrap">
+                            <input class="form-input" type="email" id="gate-reg-email" placeholder="you@email.com" autocomplete="email">
+                            <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </div>
+                        <div class="form-error" id="gate-reg-email-err">⚠ Valid email required</div>
+                    </div>
                 </div>
+
+                <!-- Password -->
                 <div class="form-group">
-                    <label class="form-label" for="gate-reg-pw">Password</label>
+                    <label class="form-label" for="gate-reg-pw">
+                        Password <span class="form-label-required">*</span>
+                    </label>
                     <div class="form-input-wrap">
-                        <input class="form-input" type="password" id="gate-reg-pw" placeholder="••••••••" autocomplete="new-password" oninput="updateGateStrength(this.value)">
+                        <input class="form-input" type="password" id="gate-reg-pw" placeholder="Min. 6 characters" autocomplete="new-password" oninput="updateGateStrength(this.value)">
                         <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <button type="button" class="toggle-pw" onclick="toggleGatePw('gate-reg-pw', this)" aria-label="Show password">👁</button>
                     </div>
@@ -1884,15 +2031,28 @@
                         <div class="gate-pw-label" id="gate-pw-label">Enter a password</div>
                     </div>
                 </div>
+
+                <!-- Confirm Password -->
                 <div class="form-group">
-                    <label class="form-label" for="gate-reg-confirm">Confirm Password</label>
+                    <label class="form-label" for="gate-reg-confirm">
+                        Confirm Password <span class="form-label-required">*</span>
+                    </label>
                     <div class="form-input-wrap">
-                        <input class="form-input" type="password" id="gate-reg-confirm" placeholder="••••••••" autocomplete="new-password">
-                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input class="form-input" type="password" id="gate-reg-confirm" placeholder="Re-enter password" autocomplete="new-password">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                     </div>
                     <div class="form-error" id="gate-reg-confirm-err">⚠ Passwords do not match</div>
                 </div>
-                <button type="submit" class="btn-gate-submit" id="gate-register-submit">Create Account</button>
+
+                <!-- Terms -->
+                <label class="reg-terms">
+                    <input type="checkbox" id="gate-reg-terms">
+                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. This account is for accessing the ASCII Library Download Center.</span>
+                </label>
+
+                <button type="submit" class="btn-gate-submit" id="gate-register-submit">
+                    ✨ Create Free Account
+                </button>
             </form>
         </div>
 
