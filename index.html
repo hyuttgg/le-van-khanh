@@ -49,11 +49,23 @@
         /* ── Body & Aurora Background ── */
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #080611;
+            background: #0a0714;
             min-height: 100vh;
             color: var(--text-primary);
             line-height: 1.6;
             overflow-x: hidden;
+        }
+
+        /* ── Video Background ── */
+        #bg-video {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.25; /* Makes the video transparent to synchronize with UI */
         }
 
         /* ── Canvas Aurora ── */
@@ -1492,9 +1504,400 @@
             .social-btns { grid-template-columns: 1fr; }
             .nav-auth .btn-ghost { display: none; }
         }
+
+        /* ══════════════════════════════════════════
+           LOGIN GATE SCREEN
+        ══════════════════════════════════════════ */
+        #login-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(6, 4, 14, 0.92);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        #login-gate.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-logo {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;
+            margin-bottom: 16px;
+            box-shadow: 0 0 60px rgba(124, 58, 237, 0.5), 0 0 120px rgba(59, 130, 246, 0.2);
+            animation: float 3.5s ease-in-out infinite;
+            border: 2px solid rgba(196, 181, 253, 0.3);
+        }
+
+        .gate-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 45%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+            text-align: center;
+        }
+
+        .gate-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-bottom: 28px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        /* ── Gate Card ── */
+        .gate-card {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(145deg, rgba(20, 14, 40, 0.95) 0%, rgba(12, 8, 28, 0.97) 100%);
+            border: 1px solid rgba(124, 58, 237, 0.35);
+            border-radius: 24px;
+            padding: 32px 32px 28px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7),
+                        0 0 0 1px rgba(124, 58, 237, 0.15),
+                        0 0 60px rgba(124, 58, 237, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gate-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6, #ec4899, #7c3aed);
+            background-size: 200% 100%;
+            animation: gradientShift 3s linear infinite;
+        }
+
+        .gate-card::after {
+            content: '';
+            position: absolute;
+            top: -60px; left: 50%;
+            transform: translateX(-50%);
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* ── Gate Tabs ── */
+        .gate-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gate-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: inherit;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .gate-tab.active {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+        }
+
+        /* ── Gate Forms ── */
+        .gate-form {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideIn 0.3s ease both;
+        }
+
+        .gate-form.active { display: flex; }
+
+        .gate-form .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .gate-form .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .gate-form .form-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .gate-form .form-input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .gate-form .form-input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .gate-form .form-input::placeholder { color: var(--text-muted); }
+
+        .gate-form .form-input:focus {
+            border-color: rgba(124, 58, 237, 0.7);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .gate-form .form-input:focus ~ .form-input-icon,
+        .gate-form .form-input-wrap:focus-within .form-input-icon {
+            color: #a78bfa;
+        }
+
+        .gate-form .form-input.error {
+            border-color: rgba(239, 68, 68, 0.7);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .gate-form .form-error {
+            font-size: 0.76rem;
+            color: #f87171;
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .gate-form .form-error.visible { display: flex; }
+
+        .gate-form .toggle-pw {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            border-radius: 6px;
+            transition: color 0.2s;
+        }
+
+        .gate-form .toggle-pw:hover { color: #c4b5fd; }
+
+        /* ── Gate Submit Button ── */
+        .btn-gate-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gate-submit::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-gate-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.55);
+        }
+
+        .btn-gate-submit:hover::after { left: 100%; }
+        .btn-gate-submit:active { transform: translateY(0); }
+        .btn-gate-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* ── Gate Password Strength ── */
+        .gate-pw-strength { margin-top: 2px; }
+
+        .gate-pw-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .gate-pw-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .gate-pw-label {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .gate-footer {
+            position: absolute;
+            bottom: 32px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        /* Hide main content until logged in */
+        body.locked .navbar,
+        body.locked .page {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .gate-card { padding: 24px 18px 22px; border-radius: 20px; }
+            .gate-title { font-size: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="locked">
+
+    <!-- ── Media Background ── -->
+    <video autoplay loop muted playsinline id="bg-video">
+        <source src="Alice-Citrus-HN Studio(Hùng-Nguyễn).mp4" type="video/mp4">
+    </video>
+    <audio autoplay loop id="bg-audio">
+        <source src="KAMIN (Sped Up & Reverb).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ── Login Gate ── -->
+    <div id="login-gate">
+        <div class="gate-logo">📚</div>
+        <h1 class="gate-title">ASCII Library</h1>
+        <p class="gate-subtitle">Sign in or create an account to access the Download Center</p>
+
+        <div class="gate-card">
+            <!-- Tabs -->
+            <div class="gate-tabs">
+                <button class="gate-tab active" id="gate-tab-login" onclick="switchGateTab('login')">Sign In</button>
+                <button class="gate-tab" id="gate-tab-register" onclick="switchGateTab('register')">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <form class="gate-form active" id="gate-form-login" onsubmit="handleGateLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="gate-login-email">Email</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="email" id="gate-login-email" placeholder="you@example.com" autocomplete="email">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div class="form-error" id="gate-login-email-err">⚠ Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gate-login-pw">Password</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="password" id="gate-login-pw" placeholder="••••••••" autocomplete="current-password">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <button type="button" class="toggle-pw" onclick="toggleGatePw('gate-login-pw', this)" aria-label="Show password">👁</button>
+                    </div>
+                    <div class="form-error" id="gate-login-pw-err">⚠ Minimum 6 characters</div>
+                </div>
+                <button type="submit" class="btn-gate-submit" id="gate-login-submit">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form class="gate-form" id="gate-form-register" onsubmit="handleGateRegister(event)">
+                <div class="form-group">
+                    <label class="form-label" for="gate-reg-username">Username</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="text" id="gate-reg-username" placeholder="Your username" autocomplete="username">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="form-error" id="gate-reg-username-err">⚠ At least 3 characters</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gate-reg-email">Email</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="email" id="gate-reg-email" placeholder="you@example.com" autocomplete="email">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div class="form-error" id="gate-reg-email-err">⚠ Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gate-reg-pw">Password</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="password" id="gate-reg-pw" placeholder="••••••••" autocomplete="new-password" oninput="updateGateStrength(this.value)">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <button type="button" class="toggle-pw" onclick="toggleGatePw('gate-reg-pw', this)" aria-label="Show password">👁</button>
+                    </div>
+                    <div class="form-error" id="gate-reg-pw-err">⚠ Minimum 6 characters</div>
+                    <div class="gate-pw-strength">
+                        <div class="gate-pw-bar"><div class="gate-pw-fill" id="gate-pw-fill"></div></div>
+                        <div class="gate-pw-label" id="gate-pw-label">Enter a password</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gate-reg-confirm">Confirm Password</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="password" id="gate-reg-confirm" placeholder="••••••••" autocomplete="new-password">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div class="form-error" id="gate-reg-confirm-err">⚠ Passwords do not match</div>
+                </div>
+                <button type="submit" class="btn-gate-submit" id="gate-register-submit">Create Account</button>
+            </form>
+        </div>
+
+        <div class="gate-footer">Built by Khanh 2007 · v2.0</div>
+    </div>
 
     <!-- ── Aurora Background Canvas ── -->
     <canvas id="aurora-canvas"></canvas>
@@ -1517,6 +1920,10 @@
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
             </svg>
             <input id="nav-search-input" type="search" placeholder="Search…" aria-label="Search files and tools">
+        </div>
+        <!-- ── Nav Audio ── -->
+        <div class="nav-auth" style="margin-right: 8px;">
+            <button class="btn btn-ghost btn-sm" id="nav-audio-btn" onclick="toggleAudio()" title="Play Background Music">🔇 Music</button>
         </div>
         <!-- ── Nav Auth ── -->
         <div class="nav-auth" id="nav-auth-buttons">
@@ -1546,12 +1953,41 @@
                     <div class="pulse" aria-hidden="true"></div>
                     Active · Version 2.0 · Cross-Platform
                 </div>
-                <span class="hero-icon" aria-hidden="true">📚</span>
+                <style>
+                .custom-animated-image-wrapper {
+                    margin: 0 auto 24px;
+                    width: 160px;
+                    height: 160px;
+                    perspective: 1000px;
+                    animation: customFloat 4s ease-in-out infinite;
+                }
+                .custom-animated-image {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    border-radius: 28px;
+                    box-shadow: 0 15px 35px rgba(124,58,237, 0.6), 0 0 20px rgba(236,72,153, 0.4);
+                    border: 3px solid rgba(196,181,253, 0.5);
+                    animation: customSpin 12s linear infinite;
+                }
+                @keyframes customFloat {
+                    0%, 100% { transform: translateY(0); filter: drop-shadow(0 10px 20px rgba(124,58,237,0.4)); }
+                    50% { transform: translateY(-15px); filter: drop-shadow(0 25px 30px rgba(236,72,153,0.5)); }
+                }
+                @keyframes customSpin {
+                    0% { transform: rotateY(0deg) rotateZ(3deg); }
+                    50% { transform: rotateY(180deg) rotateZ(-3deg); }
+                    100% { transform: rotateY(360deg) rotateZ(3deg); }
+                }
+                </style>
+                <div class="custom-animated-image-wrapper">
+                    <img src="images.jpg" class="custom-animated-image" alt="Animated Feature Image">
+                </div>
                 <h1>ASCII Library Management Tool</h1>
                 <p class="hero-desc">Comprehensive Book Borrowing Management System built with Python — works on Windows, Linux, macOS, and Android.</p>
                 <div class="stats-row" role="list" aria-label="Project statistics">
                     <div class="stat-item" role="listitem">
-                        <div class="stat-number" id="stat-tools">12</div>
+                        <div class="stat-number" id="stat-tools">14</div>
                         <div class="stat-label">Files</div>
                     </div>
                     <div class="stat-item" role="listitem">
@@ -1664,7 +2100,7 @@
                         <div class="card-shimmer"></div>
                         <div class="card-header">
                             <div class="card-icon-wrap">🤖</div>
-                            <h3>Virtual Assistant System</h3>
+                            <h3>Hệ thống trợ lý ảo</h3>
                         </div>
                         <p>Vietnamese voice assistant (kocuziab AI) supporting web searches, telling time, and opening Windows apps.</p>
                         <div class="badges">
@@ -1673,7 +2109,42 @@
                             <span class="badge badge-blue">TTS</span>
                         </div>
                         <div class="card-actions">
-                            <a href="tro_ly_ao_tong_hop.py" download="tro_ly_ao_tong_hop.py" class="btn btn-primary">📥 Download</a>
+                            <a href="tro_ly_ao_tong_hop.py" download="tro_ly_ao_tong_hop.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="voice control computer command automation python vietnamese windows speed up">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🎙️</div>
+                            <h3>Công cụ điều khiển bằng giọng nói</h3>
+                        </div>
+                        <p>Advanced system to control your computer using Vietnamese voice commands. Automate Windows tasks and speed up workflows.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-orange">Automation</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="điều khiển máy tính bằng giọng nói.py" download="điều khiển máy tính bằng giọng nói.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="flame recognition fire detection alert system python opencv gtts hud camera">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🚨</div>
+                            <h3>Hệ thống phát hiện cháy Pro</h3>
+                        </div>
+                        <p>Complete fire recognition system with camera module integration, real-time HUD, and Vietnamese voice alert notifications.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-blue">OpenCV</span>
+                            <span class="badge badge-green">GTTS</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="fire_detection_tool.py" download="fire_detection_tool.py" class="btn btn-primary">📥 Tải xuống</a>
                         </div>
                     </div>
 
@@ -1810,7 +2281,24 @@
                             <span class="badge badge-purple">Python</span>
                         </div>
                         <div class="card-actions">
-                            <a href="inspect_db_helper.py" download="inspect_db_helper.py" class="btn btn-primary">📥 Download</a>
+                            <a href="inspect_db_helper.py" download="inspect_db_helper.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="quickstart guide markdown documentation ascll setup">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">📄</div>
+                            <h3>Hướng dẫn khởi động nhanh</h3>
+                        </div>
+                        <p>Tài liệu hướng dẫn (Markdown) để thiết lập và sử dụng bộ công cụ ASCII Library.</p>
+                        <div class="badges">
+                            <span class="badge badge-blue">Markdown</span>
+                            <span class="badge badge-purple">Docs</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="ASCLL_QuickStart.md" download="ASCLL_QuickStart.md" class="btn btn-primary">📥 Tải xuống</a>
                         </div>
                     </div>
 
@@ -1829,11 +2317,11 @@
                     </ol>
                 </div>
                 <div class="instructions">
-                    <h4>📱 Android / Termux</h4>
+                    <h4>🤖 Trợ lý AI & Nhận diện cháy</h4>
                     <ol>
-                        <li>Download <strong>ascii_library_tool.py</strong> to <code>/sdcard/Download</code></li>
-                        <li>Download <strong>run_termux.py</strong> or <strong>run_termux.sh</strong></li>
-                        <li>Open Termux and run the launcher script</li>
+                        <li>Tải xuống <strong>tro_ly_ao_tong_hop.py</strong> hoặc <strong>fire_detection_tool.py</strong></li>
+                        <li>Cài đặt thư viện cần thiết: <code>pip install opencv-python gtts pygame speechrecognition sounddevice soundfile</code></li>
+                        <li>Chạy công cụ bằng Python để bắt đầu trải nghiệm.</li>
                     </ol>
                 </div>
             </div>
@@ -1843,18 +2331,18 @@
                 <h2 class="section-title">📁 Complete File Structure</h2>
                 <div class="glass-panel">
                     <h4>📂 Available Downloads</h4>
-                    <div class="file-item"><strong>ascii_library_tool.py</strong> — Main cross-platform tool</div>
-                    <div class="file-item"><strong>auto_library_tool.py</strong> — Automated management tool</div>
-                    <div class="file-item"><strong>library_management_tool.py</strong> — Classic interface</div>
-                    <div class="file-item"><strong>develop.py</strong> — Fire Detection System</div>
-                    <div class="file-item"><strong>tro_ly_ao_tong_hop.py</strong> — Virtual Assistant System</div>
-                    <div class="file-item"><strong>Database1.accdb</strong> — Access database</div>
-                    <div class="file-item"><strong>run_termux.py</strong> — Python launcher for Android</div>
-                    <div class="file-item"><strong>run_termux.sh</strong> — Bash launcher for Termux</div>
-                    <div class="file-item"><strong>run_termux.bat</strong> — Windows batch launcher</div>
-                    <div class="file-item"><strong>test_borrower_files.py</strong> — Test suite</div>
-                    <div class="file-item"><strong>inspect_access_schema.py</strong> — Database inspector</div>
-                    <div class="file-item"><strong>inspect_db_helper.py</strong> — DB helper utility</div>
+                    <div class="file-item"><strong>ascii_library_tool.py</strong> — Công cụ quản lý thư viện chính</div>
+                    <div class="file-item"><strong>tro_ly_ao_tong_hop.py</strong> — Hệ thống trợ lý ảo (Kocuziab AI)</div>
+                    <div class="file-item"><strong>fire_detection_tool.py</strong> — Hệ thống nhận diện cháy Pro</div>
+                    <div class="file-item"><strong>điều khiển máy tính bằng giọng nói.py</strong> — Công cụ điều khiển giọng nói</div>
+                    <div class="file-item"><strong>ASCLL_QuickStart.md</strong> — Hướng dẫn sử dụng nhanh</div>
+                    <div class="file-item"><strong>Database1.accdb</strong> — Cơ sở dữ liệu Access</div>
+                    <div class="file-item"><strong>run_termux.py</strong> — Trình khởi chạy Python cho Android</div>
+                    <div class="file-item"><strong>run_termux.sh</strong> — Trình khởi chạy Bash cho Termux</div>
+                    <div class="file-item"><strong>run_termux.bat</strong> — Trình khởi chạy Batch cho Windows</div>
+                    <div class="file-item"><strong>test_borrower_files.py</strong> — Bộ thử nghiệm hệ thống</div>
+                    <div class="file-item"><strong>inspect_access_schema.py</strong> — Kiểm tra cấu trúc DB</div>
+                    <div class="file-item"><strong>inspect_db_helper.py</strong> — Công cụ hỗ trợ DB</div>
                 </div>
             </div>
 
@@ -2233,6 +2721,37 @@
             });
         }
 
+        /* ── Audio Control ── */
+        window.toggleAudio = function() {
+            var audio = document.getElementById('bg-audio');
+            var btn = document.getElementById('nav-audio-btn');
+            if (audio.paused) {
+                audio.play();
+                btn.textContent = '🔊 Music';
+                btn.classList.add('btn-primary');
+                btn.classList.remove('btn-ghost');
+            } else {
+                audio.pause();
+                btn.textContent = '🔇 Music';
+                btn.classList.add('btn-ghost');
+                btn.classList.remove('btn-primary');
+            }
+        };
+
+        /* ── Auto-play Audio on First Interaction (Fallback) ── */
+        document.body.addEventListener('click', function fallbackPlayAudio() {
+            var audio = document.getElementById('bg-audio');
+            var btn = document.getElementById('nav-audio-btn');
+            if (audio && audio.paused) {
+                audio.play().then(function() {
+                    btn.textContent = '🔊 Music';
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('btn-ghost');
+                }).catch(function(e) {}); // Ignore play preventions silently
+            }
+            document.body.removeEventListener('click', fallbackPlayAudio);
+        }, { once: true });
+
         /* ── Keyboard Shortcuts ── */
         function setupKeyboard() {
             document.addEventListener('keydown', function (e) {
@@ -2260,12 +2779,25 @@
             });
         }
 
-        /* ── Accessibility ── */
+        /* ── Accessibility & Download Guard ── */
         function enhanceAccessibility() {
             document.querySelectorAll('a[download]').forEach(function (link) {
                 var file = link.getAttribute('href') || link.textContent;
                 if (!link.getAttribute('aria-label'))
                     link.setAttribute('aria-label', 'Download ' + file);
+            });
+
+            // Enforce login requirement for downloads
+            document.addEventListener('click', function(e) {
+                var target = e.target.closest('a[download], a.btn-primary');
+                // Target links that are clearly meant to be downloads or external tools (not anchor links)
+                if (target && target.hasAttribute('href') && !target.getAttribute('href').startsWith('#') && target.getAttribute('href') !== 'javascript:void(0)') {
+                    if (!authState.loggedIn) {
+                        e.preventDefault();
+                        showToast('Please sign in to download files!', '🔒');
+                        openAuth('login');
+                    }
+                }
             });
         }
 
@@ -2496,6 +3028,10 @@
             document.getElementById('nav-auth-buttons').style.display = 'none';
             document.getElementById('nav-user-area').classList.add('visible');
 
+            /* Unlock main content */
+            document.body.classList.remove('locked');
+            document.getElementById('login-gate').classList.add('hidden');
+
             showToast('👋 Welcome, ' + user.name + '!', '🎉');
         }
 
@@ -2506,6 +3042,11 @@
             try { localStorage.removeItem('auth_user'); } catch(e) {}
             document.getElementById('nav-auth-buttons').style.display = '';
             document.getElementById('nav-user-area').classList.remove('visible');
+
+            /* Lock main content again */
+            document.body.classList.add('locked');
+            document.getElementById('login-gate').classList.remove('hidden');
+
             showToast('Signed out successfully', '👋');
         };
 
@@ -2572,6 +3113,222 @@
                 if (e.key === 'Enter' || e.key === ' ') handleLogout();
             });
         }
+
+        /* ══════════════════════════════════════════
+           GATE FORM SYSTEM (Separate from modal)
+        ══════════════════════════════════════════ */
+
+        /* ── Switch Gate Tabs ── */
+        window.switchGateTab = function(tab) {
+            var isLogin = (tab === 'login');
+            document.getElementById('gate-tab-login').classList.toggle('active', isLogin);
+            document.getElementById('gate-tab-register').classList.toggle('active', !isLogin);
+            document.getElementById('gate-form-login').classList.toggle('active', isLogin);
+            document.getElementById('gate-form-register').classList.toggle('active', !isLogin);
+            clearGateErrors();
+        };
+
+        /* ── Toggle Gate Password Visibility ── */
+        window.toggleGatePw = function(inputId, btn) {
+            var input = document.getElementById(inputId);
+            var isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? '🙈' : '👁';
+        };
+
+        /* ── Gate Password Strength ── */
+        window.updateGateStrength = function(pw) {
+            var fill  = document.getElementById('gate-pw-fill');
+            var label = document.getElementById('gate-pw-label');
+            if (!pw) {
+                fill.style.width = '0%';
+                fill.style.background = 'transparent';
+                label.textContent = 'Enter a password';
+                label.style.color = 'var(--text-muted)';
+                return;
+            }
+            var score = measureStrength(pw);
+            var pct   = (score / 5) * 100;
+            var info  = [
+                { label: 'Very Weak',   color: '#ef4444' },
+                { label: 'Weak',        color: '#f97316' },
+                { label: 'Fair',        color: '#eab308' },
+                { label: 'Strong',      color: '#22c55e' },
+                { label: 'Very Strong', color: '#10b981' }
+            ][Math.max(0, score - 1)] || { label: 'Very Weak', color: '#ef4444' };
+            fill.style.width = pct + '%';
+            fill.style.background = info.color;
+            label.textContent = info.label;
+            label.style.color = info.color;
+        };
+
+        /* ── Gate Error Helpers ── */
+        function setGateError(inputId, errId, show) {
+            var input = document.getElementById(inputId);
+            var err   = document.getElementById(errId);
+            if (!input || !err) return;
+            input.classList.toggle('error', show);
+            err.classList.toggle('visible', show);
+        }
+
+        function clearGateErrors() {
+            var inputs = document.querySelectorAll('.gate-form .form-input');
+            var errors = document.querySelectorAll('.gate-form .form-error');
+            inputs.forEach(function(i) { i.classList.remove('error'); i.value = ''; });
+            errors.forEach(function(e) { e.classList.remove('visible'); });
+            updateGateStrength('');
+        }
+
+        /* ── Gate Login Submit ── */
+        window.handleGateLogin = function(e) {
+            e.preventDefault();
+            var email = document.getElementById('gate-login-email').value;
+            var pw    = document.getElementById('gate-login-pw').value;
+            var valid = true;
+
+            if (!validateEmail(email)) { setGateError('gate-login-email', 'gate-login-email-err', true); valid = false; }
+            else                        { setGateError('gate-login-email', 'gate-login-email-err', false); }
+
+            if (pw.length < 6) { setGateError('gate-login-pw', 'gate-login-pw-err', true); valid = false; }
+            else               { setGateError('gate-login-pw', 'gate-login-pw-err', false); }
+
+            if (!valid) return;
+
+            var btn = document.getElementById('gate-login-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+            setTimeout(function() {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+                var username = email.split('@')[0];
+                try { localStorage.setItem('auth_user', JSON.stringify({ name: username, email: email })); } catch(ex) {}
+                loginSuccess({ name: username, email: email });
+            }, 1200);
+        };
+
+        /* ── Gate Register Submit ── */
+        window.handleGateRegister = function(e) {
+            e.preventDefault();
+            var uname   = document.getElementById('gate-reg-username').value;
+            var email   = document.getElementById('gate-reg-email').value;
+            var pw      = document.getElementById('gate-reg-pw').value;
+            var confirm = document.getElementById('gate-reg-confirm').value;
+            var valid   = true;
+
+            if (uname.trim().length < 3) { setGateError('gate-reg-username', 'gate-reg-username-err', true); valid = false; }
+            else                          { setGateError('gate-reg-username', 'gate-reg-username-err', false); }
+
+            if (!validateEmail(email)) { setGateError('gate-reg-email', 'gate-reg-email-err', true); valid = false; }
+            else                        { setGateError('gate-reg-email', 'gate-reg-email-err', false); }
+
+            if (pw.length < 6) { setGateError('gate-reg-pw', 'gate-reg-pw-err', true); valid = false; }
+            else               { setGateError('gate-reg-pw', 'gate-reg-pw-err', false); }
+
+            if (confirm !== pw || confirm.length === 0) { setGateError('gate-reg-confirm', 'gate-reg-confirm-err', true); valid = false; }
+            else                                         { setGateError('gate-reg-confirm', 'gate-reg-confirm-err', false); }
+
+            if (!valid) return;
+
+            var btn = document.getElementById('gate-register-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Creating account…';
+
+            setTimeout(function() {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+                try { localStorage.setItem('auth_user', JSON.stringify({ name: uname.trim(), email: email })); } catch(ex) {}
+                loginSuccess({ name: uname.trim(), email: email });
+            }, 1400);
+        };
+
+    </script>
+    <!-- Sakura Effect Script -->
+    <style>
+        #sakura-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+    </style>
+    <script>
+        (function() {
+            // 1. Setup Petals Canvas
+            const petalCanvas = document.createElement('canvas');
+            petalCanvas.id = 'sakura-overlay';
+            document.body.appendChild(petalCanvas);
+            const pCtx = petalCanvas.getContext('2d');
+            let pWidth, pHeight;
+
+            function resizePetalCanvas() {
+                pWidth = petalCanvas.width = window.innerWidth;
+                pHeight = petalCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizePetalCanvas);
+            resizePetalCanvas();
+
+            const petals = [];
+            for (let i = 0; i < 45; i++) {
+                petals.push({
+                    x: Math.random() * pWidth,
+                    y: Math.random() * pHeight - pHeight,
+                    size: Math.random() * 5 + 4,
+                    speedX: Math.random() * 2 - 1,
+                    speedY: Math.random() * 1.5 + 1.2,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: Math.random() * 0.05 - 0.025
+                });
+            }
+
+            function drawPetal(p) {
+                pCtx.save();
+                pCtx.translate(p.x, p.y);
+                pCtx.rotate(p.angle);
+                pCtx.beginPath();
+                
+                // Elegant petal shape
+                pCtx.moveTo(0, 0);
+                pCtx.bezierCurveTo(p.size/2, -p.size, p.size*1.5, -p.size, p.size*2, 0);
+                pCtx.bezierCurveTo(p.size*1.5, p.size, p.size/2, p.size, 0, 0);
+                
+                // Gradient for petals
+                let grad = pCtx.createLinearGradient(0, -p.size, p.size*2, p.size);
+                grad.addColorStop(0, 'rgba(255, 228, 230, 0.9)'); 
+                grad.addColorStop(1, 'rgba(244, 114, 182, 0.8)'); 
+                
+                pCtx.fillStyle = grad;
+                pCtx.shadowColor = 'rgba(236, 72, 153, 0.4)';
+                pCtx.shadowBlur = 5;
+                pCtx.fill();
+                pCtx.restore();
+            }
+
+            function animatePetals() {
+                pCtx.clearRect(0, 0, pWidth, pHeight);
+                for (let p of petals) {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    p.angle += p.spin;
+
+                    // Wave motion
+                    p.x += Math.sin(p.y / 60) * 0.5;
+
+                    if (p.y > pHeight + p.size) {
+                        p.y = -p.size - 10;
+                        p.x = Math.random() * pWidth;
+                    }
+                    drawPetal(p);
+                }
+                requestAnimationFrame(animatePetals);
+            }
+            animatePetals();
+
+
+
+        })();
     </script>
 </body>
 </html>
